@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const apiRoot = configuredApiUrl.replace(/\/+$/, '');
+export const API_BASE_URL = apiRoot.endsWith('/api') ? apiRoot : `${apiRoot}/api`;
+
 const API = axios.create({
-  baseURL: 'https://talentlens-ai-production.up.railway.app/api',
+  baseURL: API_BASE_URL,
 });
 
 export const jobsAPI = {

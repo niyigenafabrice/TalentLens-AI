@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "@/lib/api";
 
-const API = "http://localhost:8080/api";
+const API = API_BASE_URL;
 
 export default function RegisterPage() {
   const [form, setForm] = useState({

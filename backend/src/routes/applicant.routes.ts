@@ -19,7 +19,7 @@ router.get("/search", searchApplicants);
 router.get("/my-application", protect, getMyApplication);
 router.patch("/my-draft", protect, updateDraft);
 router.get("/", getApplicantsByJob);
-router.post("/", protect, createApplicant);
+router.post("/", createApplicant);
 router.get("/job/:jobId", getApplicantsByJob);
 router.get("/:id", getApplicantById);
 router.patch("/:id/status", updateApplicantStatus);
