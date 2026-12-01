@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "HRCompetition Backend API",
   "main": "src/index.ts",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "nodemon --exec tsx src/index.ts",
     "build": "tsc --skipLibCheck --noEmitOnError false",
