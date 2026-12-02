@@ -26,6 +26,18 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({ origin: '*', methods: ['GET','POST','PUT','DELETE','PATCH'], allowedHeaders: ['Content-Type','Authorization'] }));
 app.use(express.json());
 
+if (process.env.VERCEL === "1") {
+  app.use("/api", async (_req, res, next) => {
+    try {
+      await connectDatabase();
+      next();
+    } catch (error) {
+      console.error("MongoDB connection failed while handling an API request:", error);
+      res.status(503).json({ success: false, message: "Database unavailable" });
+    }
+  });
+}
+
 app.use("/api/jobs", jobRoutes);
 app.use("/api/screening", screeningRoutes);
 app.use("/api/applicants", applicantRoutes);
@@ -57,7 +69,9 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (process.env.VERCEL !== "1") {
+  startServer();
+}
 
 export default app;
 

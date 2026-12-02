@@ -3,15 +3,30 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+let connectionPromise: Promise<void> | null = null;
+
 const connectDatabase = async (): Promise<void> => {
-  try {
-    const mongoURI = process.env.MONGODB_URI as string;
-    await mongoose.connect(mongoURI);
-    console.log("MongoDB Connected Successfully!");
-  } catch (error) {
-    console.error("MongoDB Connection Failed:", error);
-    process.exit(1);
+  const mongoURI = process.env.MONGODB_URI;
+
+  if (!mongoURI) {
+    throw new Error("MONGODB_URI is not configured");
   }
+
+  if (mongoose.connection.readyState === 1) return;
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(mongoURI)
+      .then(() => {
+        console.log("MongoDB Connected Successfully!");
+      })
+      .catch((error) => {
+        connectionPromise = null;
+        throw error;
+      });
+  }
+
+  await connectionPromise;
 };
 
 export default connectDatabase;
