@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import * as XLSX from "xlsx";
-const pdf = require("pdf-parse");
 import Applicant from "../models/applicant.model";
 import Groq from "groq-sdk";
 import dotenv from "dotenv";
@@ -116,10 +115,15 @@ export const uploadPDF = async (req: Request, res: Response) => {
 
     const files = req.files as Express.Multer.File[];
     const savedApplicants = [];
+    // Load pdf-parse only for this PDF endpoint so other routes do not
+    // initialize its optional canvas dependency.
+    const { PDFParse } = require("pdf-parse");
 
     for (const file of files) {
+      let parser: any;
       try {
-        const pdfData = await pdf(file.buffer);
+        parser = new PDFParse({ data: file.buffer });
+        const pdfData = await parser.getText();
         const resumeText = pdfData.text;
         const parsed = await parseResumeWithAI(resumeText);
 
@@ -135,6 +139,8 @@ export const uploadPDF = async (req: Request, res: Response) => {
         }
       } catch (err) {
         console.error(`Failed to process ${file.originalname}:`, err);
+      } finally {
+        if (parser) await parser.destroy();
       }
     }
 

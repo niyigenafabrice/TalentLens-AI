@@ -1,5 +1,4 @@
 ﻿import { Request, Response } from "express";
-const pdfParse = require("pdf-parse");
 import Groq from "groq-sdk";
 import dotenv from "dotenv";
 dotenv.config();
@@ -16,7 +15,15 @@ export const parseCV = async (req: Request, res: Response) => {
     // Extract text from PDF
     let cvText = "";
     try {
-      const parsed = await pdfParse(req.file.buffer);
+      // Load the PDF parser only for this request; other routes do not need it.
+      const { PDFParse } = require("pdf-parse");
+      const parser = new PDFParse({ data: req.file.buffer });
+      let parsed;
+      try {
+        parsed = await parser.getText();
+      } finally {
+        await parser.destroy();
+      }
       cvText = parsed.text;
     } catch (e) {
       // If PDF parse fails, use filename as fallback
