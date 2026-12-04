@@ -3,8 +3,10 @@
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.EMAIL_USER?.trim(),
+    // Google displays App Passwords in groups separated by spaces. Those
+    // spaces are formatting and must not be sent to Gmail as part of the key.
+    pass: process.env.EMAIL_PASS?.replace(/\s+/g, ""),
   },
 });
 
