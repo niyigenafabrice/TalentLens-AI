@@ -82,6 +82,7 @@ export default function HRLoginPage() {
           </div>
         </div>
         <button onClick={handleLogin} disabled={loading} style={{ width: "100%", padding: "14px", borderRadius: 10, border: "none", background: loading ? "#93c5fd" : "#1d4ed8", color: "white", fontSize: 15, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", marginBottom: 24 }}>{loading ? "Signing in..." : "Sign In"}</button>
+        <p style={{ textAlign: "center", margin: "-10px 0 18px", fontSize: 14 }}><a href="/forgot-password" style={{ color: "#1d4ed8", fontWeight: 700, textDecoration: "none" }}>Forgot password?</a></p>
         <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, margin: 0 }}>Not HR? <a href="/" style={{ color: "#1d4ed8", fontWeight: 700, textDecoration: "none" }}>Go back home</a></p>
       </div>
     </div>

@@ -1,5 +1,5 @@
 ﻿import express from "express";
-import { register, login, getMe, acceptInvite } from "../controllers/auth.controller";
+import { register, login, getMe, acceptInvite, requestPasswordReset, resetPassword } from "../controllers/auth.controller";
 import { protect } from "../middleware/auth.middleware";
 
 const router = express.Router();
@@ -9,6 +9,10 @@ router.post("/register", register);
 
 // POST /api/auth/login
 router.post("/login", login);
+
+// Password recovery
+router.post("/forgot-password", requestPasswordReset);
+router.post("/reset-password", resetPassword);
 
 // POST /api/auth/accept-invite
 router.post("/accept-invite", acceptInvite);

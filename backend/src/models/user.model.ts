@@ -7,6 +7,9 @@ export interface IUser extends Document {
   password: string;
   role: "admin" | "hr_manager" | "recruiter" | "applicant";
   phone?: string;
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
+  passwordResetRequestedAt?: Date;
   comparePassword(password: string): Promise<boolean>;
 }
 
@@ -15,6 +18,9 @@ const UserSchema = new Schema<IUser>(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
+    passwordResetToken: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
+    passwordResetRequestedAt: { type: Date, select: false },
     role: {
       type: String,
       enum: ["admin", "hr_manager", "recruiter", "applicant"],

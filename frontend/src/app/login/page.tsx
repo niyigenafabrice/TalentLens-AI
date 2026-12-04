@@ -129,6 +129,10 @@ export default function LoginPage() {
           {loading ? "Signing in..." : "Sign In"}
         </button>
 
+        <p style={{ textAlign: "center", margin: "-10px 0 18px", fontSize: 14 }}>
+          <a href="/forgot-password" style={{ color: "#1d4ed8", fontWeight: 700, textDecoration: "none" }}>Forgot password?</a>
+        </p>
+
         <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, margin: 0 }}>
           Don't have an account?{" "}
           <a href="/register" style={{ color: "#1d4ed8", fontWeight: 700, textDecoration: "none" }}>Create one</a>

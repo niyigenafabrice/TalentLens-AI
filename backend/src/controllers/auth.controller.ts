@@ -2,10 +2,94 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.model";
 import dotenv from "dotenv";
+import { createHash, randomBytes } from "crypto";
+import { sendPasswordResetEmail } from "../email.service";
 
 dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET || "hrcompetition_secret_key";
+
+const passwordResetMessage =
+  "If an account exists for that email, a password reset link will be sent.";
+
+export const requestPasswordReset = async (req: Request, res: Response) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    if (!email) {
+      res.status(400).json({ success: false, message: "Enter your email address." });
+      return;
+    }
+
+    const user = await User.findOne({ email }).select("+passwordResetRequestedAt");
+    if (!user) {
+      res.status(200).json({ success: true, message: passwordResetMessage });
+      return;
+    }
+
+    const now = new Date();
+    const lastRequest = user.passwordResetRequestedAt?.getTime() || 0;
+    if (now.getTime() - lastRequest < 60_000) {
+      res.status(200).json({ success: true, message: passwordResetMessage });
+      return;
+    }
+
+    const rawToken = randomBytes(32).toString("hex");
+    user.passwordResetToken = createHash("sha256").update(rawToken).digest("hex");
+    user.passwordResetExpires = new Date(now.getTime() + 15 * 60_000);
+    user.passwordResetRequestedAt = now;
+    await user.save();
+
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+    const resetUrl = `${frontendUrl}/reset-password?token=${rawToken}`;
+
+    try {
+      await sendPasswordResetEmail(email, resetUrl);
+    } catch (emailError) {
+      user.passwordResetToken = undefined;
+      user.passwordResetExpires = undefined;
+      await user.save();
+      console.error("Password reset email could not be sent:", emailError);
+    }
+
+    res.status(200).json({ success: true, message: passwordResetMessage });
+  } catch (error) {
+    console.error("Password reset request failed:", error);
+    res.status(500).json({ success: false, message: "Could not process the reset request. Please try again." });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  try {
+    const token = String(req.body.token || "");
+    const password = String(req.body.password || "");
+
+    if (!token || password.length < 8) {
+      res.status(400).json({ success: false, message: "Use a valid reset link and a password of at least 8 characters." });
+      return;
+    }
+
+    const hashedToken = createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: new Date() },
+    }).select("+passwordResetToken +passwordResetExpires");
+
+    if (!user) {
+      res.status(400).json({ success: false, message: "This reset link is invalid or expired. Request a new one." });
+      return;
+    }
+
+    user.password = password;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
+
+    res.status(200).json({ success: true, message: "Password reset successfully. You can now sign in." });
+  } catch (error) {
+    console.error("Password reset failed:", error);
+    res.status(500).json({ success: false, message: "Could not reset the password. Please request a new link." });
+  }
+};
 
 // Register (for applicants only)
 export const register = async (req: Request, res: Response) => {

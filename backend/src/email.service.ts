@@ -8,6 +8,23 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+export const sendPasswordResetEmail = async (email: string, resetUrl: string) => {
+  await transporter.sendMail({
+    from: `"TalentLens" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Reset your TalentLens password",
+    text: `Use this link to reset your TalentLens password. It expires in 15 minutes. If you did not request this, ignore this email.\n\n${resetUrl}`,
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:560px;margin:24px auto;padding:28px;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px">
+        <h1 style="color:#1d4ed8">Reset your TalentLens password</h1>
+        <p>We received a request to reset the password for your account.</p>
+        <p><a href="${resetUrl}" style="display:inline-block;background:#1d4ed8;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Choose a new password</a></p>
+        <p>This link expires in 15 minutes and can only be used once. If you did not request a reset, you can ignore this email.</p>
+      </div>
+    `,
+  });
+};
+
 export const sendNewApplicantEmail = async (applicantName: string, jobTitle: string, applicantEmail: string) => {
   try {
     await transporter.sendMail({
