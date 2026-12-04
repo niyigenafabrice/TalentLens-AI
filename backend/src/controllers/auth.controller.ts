@@ -66,7 +66,10 @@ export const login = async (req: Request, res: Response) => {
       return;
     }
 
-    const user = await User.findOne({ email });
+    // Normalize email on login so capitalization or surrounding spaces do not
+    // prevent a valid account from being found.
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       res
         .status(401)

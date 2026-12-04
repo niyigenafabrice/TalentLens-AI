@@ -16,7 +16,11 @@ const connectDatabase = async (): Promise<void> => {
 
   if (!connectionPromise) {
     connectionPromise = mongoose
-      .connect(mongoURI)
+      .connect(mongoURI, {
+        // Always use TalentLens' application database, even if the Atlas URI
+        // copied into a hosting dashboard has an empty database path.
+        dbName: process.env.MONGODB_DB_NAME || "hrcompetition",
+      })
       .then(() => {
         console.log("MongoDB Connected Successfully!");
       })
